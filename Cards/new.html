@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Visual Flip Gallery - Album Collection</title>
+    
+<style>
+    /* New general styles for header and body text */
+    body { 
+        font-family: sans-serif; 
+        background-color: #ffffff; 
+        margin: 0; 
+        padding: 40px;
+        text-align: center; /* Center everything by default */
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    /* Paragraph with limited width, centered, suitable for body text */
+    .content-container {
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto 40px;
+        padding: 0 20px;
+        line-height: 1.6;
+    }
+
+    /* THE GALLERY GRID - Updated for eight cards, two-across */
+    #gallery {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+        max-width: 830px; /* (2 * 400px card width) + 30px gap */
+        margin: 0 auto;
+        justify-items: center; /* Center items within grid cells */
+    }
+
+    /* THE CARD (The perspective container) - Width/height set for correct ratio */
+    .card {
+        width: 400px;
+        /* Width:Height ratio is 862:768, so height is (400 * 768 / 862) approx 356px */
+        height: 356px;
+        perspective: 1000px;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        box-sizing: border-box; /* Ensure padding/border don't change size */
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+    }
+
+    /* THE INNER BOX (The flipping element) */
+    .card-inner {
+        position: relative;
+        height: 100%;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-style: preserve-3d;
+        display: inline-block;
+    }
+
+    .card.is-flipped .card-inner {
+        transform: rotateY(180deg);
+    }
+
+    /* THE CARD FACES (Front & Back) */
+    .card-front, .card-back {
+        height: 100%;
+        width: 100%; /* Force faces to fill the card container */
+        -webkit-backface-visibility: hidden; /* Safari Fix */
+        backface-visibility: hidden;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        transition: box-shadow 0.3s ease;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .card-front {
+        position: relative;
+        z-index: 2;
+        /* GLITCH FIX: Ensures front is always 'on top' during animation */
+        transform: translateZ(1px); 
+    }
+
+    .card-back {
+        z-index: 1;
+        /* GLITCH FIX: Ensures back stays behind front in 3D space */
+        transform: rotateY(180deg) translateZ(1px); 
+    }
+
+    .card:hover .card-front, 
+    .card:hover .card-back {
+        box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+    }
+
+    /* THE IMAGES - Aspect ratio and object-fit are crucial */
+    img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        transition: transform 0.5s ease;
+        /* Crucial: visually crop to the 862:768 rectangle ratio within the card face */
+        object-fit: cover;
+        object-position: center; /* Ensures the focus is centered when cropping */
+    }
+
+    .card:hover img {
+        transform: scale(1.025);
+    }
+</style>
+
+</head>
+<body>
+
+
+
+
+
+
+
+
+
+
+<h1>Music Reconnection Through Recreation</h1>
+
+
+
+<div class="content-container">
+
+<p>
+
+The decline of album artwork in the digital streaming era has weakened the visual and emotional connection between artists and their audiences. This project demonstrates how 1980’s inspired styling and aesthetics can restore identity, storytelling, and connect Gen Z with contemporary music culture on a deeper level. 
+
+</p>
+
+<p>
+Each card presents an original front face and reveals its reverse content upon clicking. Only one card can be viewed at a time, and a click anywhere else resets the gallery. This is a collection of sixteen unique image compositions.
+</p>
+
+</div>
+
+<div id="gallery"></div>
+
+<script>
+    // --- STUDENT: ADD YOUR IMAGE NAMES AND DESCRIPTIONS HERE ---
+    const cardData = [
+        { id: '01', frontAlt: "Close-up of Maisie from 'Whatever' CD cover", backAlt: "Tracklist on back of CD case" },
+        { id: '02', frontAlt: "Stylized booklet cover with abstract art", backAlt: "Inside booklet page candid photo" },
+        { id: '03', frontAlt: "Disc face artwork with central spindle hole", backAlt: "Simple geometric alternative disc art" },
+        { id: '04', frontAlt: "Track 1: 'Whatever' title card", backAlt: "Track 2: 'Some Other Song' title card" },
+        { id: '05', frontAlt: "Maisie's signature and graphic", backAlt: "Maisie's handwritten thank-you note" },
+        { id: '06', frontAlt: "Merchandise item: 'Whatever' lanyard", backAlt: "QR code for digital experience" },
+        { id: '07', frontAlt: "Vertical strip of album artwork", backAlt: "Vertical strip of reverse artwork" },
+        { id: '08', frontAlt: "Maisie's portrait from the booklet", backAlt: "Album cover outtake photo" }
+    ];
+    // ------------------------------------------
+
+    const gallery = document.getElementById('gallery');
+
+    cardData.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="card-front">
+                    <img src="images/card-${item.id}-a.jpg" alt="${item.frontAlt}">
+                </div>
+                <div class="card-back">
+                    <img src="images/card-${item.id}-b.jpg" alt="${item.backAlt}">
+                </div>
+            </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.card').forEach(c => {
+                if (c !== card) c.classList.remove('is-flipped');
+            });
+            card.classList.toggle('is-flipped');
+        });
+
+        gallery.appendChild(card);
+    });
+
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('is-flipped'));
+    });
+</script>
+
+</body>
+</html>
